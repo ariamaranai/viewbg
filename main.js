@@ -3,27 +3,28 @@
   let walker = d.createTreeWalker(activeElement, 1);
   let urls = [];
   let e = walker.currentNode;
-  let parseSrcset = ({ srcset, src }, w) => srcset ? w < (srcset = Array.from(srcset.matchAll(/([^,\s]+) (\d+)/g)).sort((a, b) => b[2] - a[2])[0]) ? srcset[0][1] : src : src;
-
+  let reg = /([^,\s]+) (\d+)/g;
   while (e) {
     if (e.checkVisibility()) {
-      let rect = e.getBoundingClientRect();
-      let p = rect.y;
-      if (p >= 0 && p < innerHeight && rect.bottom > 0 && (((p = rect.x) >= 0 && p < innerWidth) || rect.right > 0)) {
+      let $0 = e.getBoundingClientRect();
+      let $1 = $0.y;
+      if ($1 >= 0 && $1 < innerHeight && $0.bottom > 0 && ((($1 = $0.x) >= 0 && $1 < innerWidth) || $0.right > 0)) {
         p = 0;
-        let src =
+        ($0 = 
           (
             e.localName === "img" &&
             e.naturalWidth > 1 && e.naturalHeight > 1 &&
-            ((p = getComputedStyle(e)).position !== "static" || p.pointerEvents === "none") &&
-            parseSrcset(e, e.naturalWidth)
+            (($1 = getComputedStyle(e)).position !== "static" || $1.pointerEvents === "none") &&
+            ($1 = e.srcset) && e.naturalWidth < ($1 = $1.match(reg)).sort((a, b) => b[2] - a[2])[0]
+              ? $1[0][1]
+              : e.src
           ) ||
           (
-            p = ((p || getComputedStyle(e)).backgroundImage)) && p.startsWith("url(") && (
-            (rect = d.createElement("img")).src = p.slice(5, -2),
-            rect.src
+            $1 = (($1 || getComputedStyle(e)).backgroundImage)) && $1.startsWith("url(") && (
+            ($0 = d.createElement("img")).src = $1.slice(5, -2),
+            $0.src
           )
-        src && urls.push(src);
+        ) && urls.push($0);
       }
     }
     e = walker.nextNode();
@@ -38,15 +39,17 @@
     while (i) {
       let e = images[--i];
       if (e.naturalWidth > 1 && e.naturalHeight > 1) {
-        let rect = e.getBoundingClientRect();
-        let offsetX = rect.x - _x;
-        if (offsetX >= 0) {
-          let offsetY = rect.y - _y;
-          offsetY >= 0 && (offsetY += offsetX) <= minOffset && (
-            minOffset = offsetY,
-            urls[0] = parseSrcset(e, e.naturalWidth)
-          );
-        }
+        let $0 = e.getBoundingClientRect();
+        let offsetX = $0.x - _x;
+        offsetX >= 0 && (
+          ($0 = $0.y - _y) >= 0 && minOffset >= ($0 += offsetX) && (
+            minOffset = $0,
+            urls[0] =
+              ($0 = e.srcset) && e.naturalWidth < ($0 = $0.match(reg)).sort((a, b) => b[2] - a[2])[0]
+                ? $0[0][1]
+                : e.src
+          )
+        );
       }
     }
   }
