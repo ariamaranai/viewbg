@@ -4,12 +4,12 @@ onunhandledrejection = e => e.preventDefault();
   contextMenus.onClicked.addListener((info, tab) => {
     let { srcUrl } = info;
     let index = tab.index + 1;
-    info.mediaType == "image" && fetch(srcUrl)
+    info.mediaType == "image" &&
+    fetch(srcUrl)
     .then(r => r.blob())
     .then(r => createImageBitmap(r))
     .then(r => r.width !== 1 && r.height !== 1 && tabs.create({ url: srcUrl, index }));
-
-    scripting.executeScript({
+    return scripting.executeScript({
       target: { tabId: tab.id },
       world: "MAIN",
       files: ["main.js"]
